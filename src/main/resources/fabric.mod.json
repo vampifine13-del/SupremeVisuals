@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "supremevisuals",
+	"version": "${version}",
+	"name": "SupremeVisuals",
+	"description": "Информативный HUD-клиент для PvP на Minecraft 1.21.11: таргет-HUD, таймеры, координаты, кастомизация интерфейса. Только визуал, без автоматизации боя и чтения карты сквозь блоки.",
+	"authors": [
+		"SupremeVisuals"
+	],
+	"contact": {},
+	"license": "CC0-1.0",
+	"icon": "assets/supremevisuals/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"main": [
+			"com.supremevisuals.SupremeVisuals"
+		],
+		"client": [
+			"com.supremevisuals.client.SupremeVisualsClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
