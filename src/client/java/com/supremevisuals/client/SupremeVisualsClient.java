@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 
 import net.minecraft.client.KeyMapping;
+import net.minecraft.resources.Identifier;
 
 /**
  * Клиентская точка входа SupremeVisuals.
@@ -21,7 +22,9 @@ import net.minecraft.client.KeyMapping;
  */
 public class SupremeVisualsClient implements ClientModInitializer {
 
-	private static final String CATEGORY = "key.categories.supremevisuals";
+	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+			SupremeVisuals.id("main")
+	);
 
 	private KeyMapping toggleHudKey;
 	private KeyMapping cycleAccentKey;

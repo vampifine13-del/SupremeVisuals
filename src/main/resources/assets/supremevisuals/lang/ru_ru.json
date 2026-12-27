@@ -1,5 +1,5 @@
 {
-  "key.categories.supremevisuals": "SupremeVisuals",
+  "key.category.supremevisuals.main": "SupremeVisuals",
   "key.supremevisuals.toggle_hud": "Показать/скрыть HUD",
   "key.supremevisuals.cycle_accent": "Сменить цветовую тему"
 }
