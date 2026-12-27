@@ -5,14 +5,16 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.food.FoodData;
 
 import java.util.List;
 
 /**
  * Рисует все модули SupremeVisuals поверх ванильного HUD.
  * Все модули — только информация (координаты, FPS, статус эффектов,
- * таймер восстановления удара, нажатые клавиши). Ни один из них не
- * управляет персонажем и не читает данные сквозь блоки/стены.
+ * таймер восстановления удара, нажатые клавиши, голод, освещённость,
+ * компас, таймер сессии, крит-вспышка). Ни один из них не управляет
+ * персонажем и не читает данные сквозь блоки/стены.
  */
 public final class HudModules {
 
@@ -39,21 +41,93 @@ public final class HudModules {
 		renderTopRight(graphics, player, accent);
 		renderBottomLeft(graphics, player, accent);
 		renderKeystrokes(graphics, client);
+		renderCompass(graphics, client, player, accent);
+		renderCritFlash(graphics, client, accent);
 	}
 
-	/** Координаты, направление взгляда, FPS. */
+	/** Координаты (с подсветкой глубины), направление взгляда, FPS, голод, освещённость, таймер сессии. */
 	private static void renderTopLeft(GuiGraphics graphics, Minecraft client, LocalPlayer player, int accent) {
 		int x = 6;
 		int y = 6;
 		int line = 10;
 
-		String coords = String.format("XYZ: %.0f / %.0f / %.0f", player.getX(), player.getY(), player.getZ());
+		double posY = player.getY();
+		int depthColor = posY < -32 ? 0xFFFF6B6B : (posY < 10 ? 0xFFFFD369 : TEXT_SHADOW_COLOR);
+		String coords = String.format("XYZ: %.0f / %.0f / %.0f", player.getX(), posY, player.getZ());
 		String facing = "Напр.: " + facing(player.getYRot());
 		String fps = "FPS: " + client.getFps();
 
-		graphics.drawString(client.font, coords, x, y, TEXT_SHADOW_COLOR, true);
+		FoodData food = player.getFoodData();
+		String hunger = "Голод: " + food.getFoodLevel() + "/20";
+
+		int light = client.level != null
+				? client.level.getMaxLocalRawBrightness(player.blockPosition())
+				: 15;
+		int lightColor = light <= 7 ? 0xFFFF6B6B : MUTED_COLOR;
+		String lightLine = "Свет: " + light + "/15";
+
+		long totalSeconds = HudState.sessionTicks / 20;
+		String timer = String.format("Сессия: %02d:%02d:%02d", totalSeconds / 3600, (totalSeconds / 60) % 60, totalSeconds % 60);
+
+		graphics.drawString(client.font, coords, x, y, depthColor, true);
 		graphics.drawString(client.font, facing, x, y + line, MUTED_COLOR, true);
 		graphics.drawString(client.font, fps, x, y + line * 2, accent, true);
+		graphics.drawString(client.font, hunger, x, y + line * 3, MUTED_COLOR, true);
+		graphics.drawString(client.font, lightLine, x, y + line * 4, lightColor, true);
+		graphics.drawString(client.font, timer, x, y + line * 5, MUTED_COLOR, true);
+	}
+
+	/** Компас: полоса сторон света под прицелом. */
+	private static void renderCompass(GuiGraphics graphics, Minecraft client, LocalPlayer player, int accent) {
+		int screenWidth = client.getWindow().getGuiScaledWidth();
+		int barWidth = 180;
+		int x = screenWidth / 2 - barWidth / 2;
+		int y = 4;
+
+		graphics.fill(x, y, x + barWidth, y + 11, 0x55000000);
+
+		float yaw = player.getYRot() % 360f;
+		if (yaw < 0) {
+			yaw += 360f;
+		}
+
+		String[] marks = {"С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ"};
+		for (int i = 0; i < marks.length; i++) {
+			float markYaw = i * 45f;
+			float diff = Mth_wrapDegrees(markYaw - yaw);
+			int px = x + barWidth / 2 + Math.round(diff * (barWidth / 2f) / 90f);
+			if (px < x || px > x + barWidth - 6) {
+				continue;
+			}
+			boolean centered = Math.abs(diff) < 6f;
+			graphics.drawString(client.font, marks[i], px, y + 1, centered ? accent : MUTED_COLOR, false);
+		}
+
+		graphics.fill(x + barWidth / 2 - 1, y, x + barWidth / 2 + 1, y + 11, accent);
+	}
+
+	/** Короткая вспышка "КРИТ!", включаемая CritFeedback при похожем на крит ударе. */
+	private static void renderCritFlash(GuiGraphics graphics, Minecraft client, int accent) {
+		if (System.currentTimeMillis() >= HudState.critFlashUntil) {
+			return;
+		}
+		int screenWidth = client.getWindow().getGuiScaledWidth();
+		String text = "КРИТ!";
+		int width = client.font.width(text);
+		int x = screenWidth / 2 - width / 2;
+		int y = 28;
+		graphics.drawString(client.font, text, x, y, accent, true);
+	}
+
+	/** Нормализация угла в диапазон -180..180, без зависимости от точного имени метода Mth. */
+	private static float Mth_wrapDegrees(float degrees) {
+		float wrapped = degrees % 360f;
+		if (wrapped >= 180f) {
+			wrapped -= 360f;
+		} else if (wrapped < -180f) {
+			wrapped += 360f;
+		}
+		return wrapped;
 	}
 
 	/** Броня и активные эффекты зелий. */

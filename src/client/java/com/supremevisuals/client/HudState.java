@@ -32,4 +32,21 @@ public final class HudState {
 	public static void toggleVisible() {
 		visible = !visible;
 	}
+
+	// --- Крит-фидбек ---
+	public static boolean critFlashEnabled = true;
+	public static boolean critSoundEnabled = true;
+	/** Util.getMillis(), до которого ещё показывать вспышку "КРИТ!". */
+	public static long critFlashUntil = 0L;
+
+	public static void toggleCritFlash() {
+		critFlashEnabled = !critFlashEnabled;
+	}
+
+	public static void toggleCritSound() {
+		critSoundEnabled = !critSoundEnabled;
+	}
+
+	// --- Таймер сессии ---
+	public static long sessionTicks = 0L;
 }

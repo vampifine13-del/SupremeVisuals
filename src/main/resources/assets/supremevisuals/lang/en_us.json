@@ -1,5 +1,7 @@
 {
   "key.category.supremevisuals.main": "SupremeVisuals",
   "key.supremevisuals.toggle_hud": "Toggle HUD",
-  "key.supremevisuals.cycle_accent": "Cycle accent color"
+  "key.supremevisuals.cycle_accent": "Cycle accent color",
+  "key.supremevisuals.toggle_crit_flash": "Toggle crit color flash",
+  "key.supremevisuals.toggle_crit_sound": "Toggle crit sound"
 }

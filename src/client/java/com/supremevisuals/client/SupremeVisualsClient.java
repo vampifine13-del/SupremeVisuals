@@ -14,9 +14,11 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Клиентская точка входа SupremeVisuals.
- * Регистрирует HUD-модули (HudModules) и две клавиши:
+ * Регистрирует HUD-модули (HudModules), крит-фидбек (CritFeedback) и клавиши:
  *  - RIGHT_SHIFT: показать/скрыть весь HUD клиента;
- *  - RIGHT_CONTROL: переключить акцентную цветовую тему.
+ *  - RIGHT_CONTROL: переключить акцентную цветовую тему;
+ *  - без привязки по умолчанию: вкл/выкл вспышку и звук крита
+ *    (назначь клавишу в Настройки → Управление → SupremeVisuals).
  * Никакой из обработчиков не взаимодействует с игровым миром —
  * только читает состояние клавиш и переключает локальные флаги отображения.
  */
@@ -28,6 +30,8 @@ public class SupremeVisualsClient implements ClientModInitializer {
 
 	private KeyMapping toggleHudKey;
 	private KeyMapping cycleAccentKey;
+	private KeyMapping toggleCritFlashKey;
+	private KeyMapping toggleCritSoundKey;
 
 	@Override
 	public void onInitializeClient() {
@@ -45,11 +49,27 @@ public class SupremeVisualsClient implements ClientModInitializer {
 				CATEGORY
 		));
 
+		toggleCritFlashKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.supremevisuals.toggle_crit_flash",
+				InputConstants.Type.KEYSYM,
+				InputConstants.UNKNOWN.getValue(),
+				CATEGORY
+		));
+
+		toggleCritSoundKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+				"key.supremevisuals.toggle_crit_sound",
+				InputConstants.Type.KEYSYM,
+				InputConstants.UNKNOWN.getValue(),
+				CATEGORY
+		));
+
 		HudElementRegistry.attachElementBefore(
 				VanillaHudElements.CHAT,
 				SupremeVisuals.id("main_hud"),
 				HudModules::renderAll
 		);
+
+		CritFeedback.register();
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (toggleHudKey.consumeClick()) {
@@ -57,6 +77,15 @@ public class SupremeVisualsClient implements ClientModInitializer {
 			}
 			while (cycleAccentKey.consumeClick()) {
 				HudState.cycleAccent();
+			}
+			while (toggleCritFlashKey.consumeClick()) {
+				HudState.toggleCritFlash();
+			}
+			while (toggleCritSoundKey.consumeClick()) {
+				HudState.toggleCritSound();
+			}
+			if (client.player != null) {
+				HudState.sessionTicks++;
 			}
 		});
 

@@ -1,5 +1,7 @@
 {
   "key.category.supremevisuals.main": "SupremeVisuals",
   "key.supremevisuals.toggle_hud": "Показать/скрыть HUD",
-  "key.supremevisuals.cycle_accent": "Сменить цветовую тему"
+  "key.supremevisuals.cycle_accent": "Сменить цветовую тему",
+  "key.supremevisuals.toggle_crit_flash": "Вкл/выкл цвет крита",
+  "key.supremevisuals.toggle_crit_sound": "Вкл/выкл звук крита"
 }
